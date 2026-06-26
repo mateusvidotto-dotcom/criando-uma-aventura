@@ -1,367 +1,318 @@
-// =======================================
-// A CIDADE PERDIDA
-// Sistema completo da aventura
-// =======================================
-
-// Elementos do HTML
-
 const story = document.getElementById("story");
 const choices = document.getElementById("choices");
 const inventory = document.getElementById("inventory");
-const restartBtn = document.getElementById("restart");
+const energyUI = document.getElementById("energy");
+const reputationUI = document.getElementById("reputation");
+const chapterUI = document.getElementById("chapter");
+const progressBar = document.getElementById("progress-bar");
+const warningBox = document.getElementById("warning-box");
+const glow = document.querySelector(".background-glow");
 
-// =======================================
-// INVENTÁRIO
-// =======================================
+let energy = 100;
+let reputation = 0;
+let chapter = 1;
+let progress = 0;
 
-let playerInventory = [];
+let items = [];
 
-// =======================================
-// ESTADOS DA AVENTURA
-// =======================================
+function addItem(item){
 
-const scenes = {
+    if(!items.includes(item)){
 
-    inicio: {
-        text: `
-        Um dia, dentro de um livro da biblioteca da escola,
-        você encontra uma carta antiga.
+        items.push(item);
 
-        A carta fala sobre uma misteriosa cidade perdida,
-        escondida entre montanhas e florestas.
-
-        Existem duas primeiras pistas.
-
-        Para onde você deseja ir?
-        `,
-
-        choices: [
-            {
-                text: "🌆 Ir para o Rio de Janeiro",
-                next: "rio"
-            },
-
-            {
-                text: "🏖️ Ir para Pernambuco",
-                next: "pernambuco"
-            }
-        ]
-    },
-
-    // ===================================
-    // RIO
-    // ===================================
-
-    rio: {
-        text: `
-        Você chega ao Rio de Janeiro.
-
-        Subindo o Pico da Tijuca,
-        encontra uma nova pista.
-
-        O que deseja fazer?
-        `,
-
-        choices: [
-            {
-                text: "⛰️ Procurar a pista no topo do pico",
-                next: "topoPico"
-            },
-
-            {
-                text: "🏠 Desistir e voltar para casa",
-                next: "desistencia"
-            }
-        ]
-    },
-
-    topoPico: {
-        text: `
-        No topo do Pico da Tijuca você encontra
-        uma inscrição apontando que a próxima pista
-        está localizada na Amazônia.
-        `,
-
-        choices: [
-            {
-                text: "🌳 Seguir para a Amazônia",
-                next: "amazonia"
-            }
-        ]
-    },
-
-    desistencia: {
-        text: `
-        Você decide desistir da aventura.
-
-        Muitos anos depois ainda se pergunta
-        o que teria encontrado.
-
-        ❌ FINAL: Desistência.
-        `,
-
-        ending: true
-    },
-
-    // ===================================
-    // PERNAMBUCO
-    // ===================================
-
-    pernambuco: {
-        text: `
-        Em Pernambuco você visita
-        a histórica cidade de Olinda.
-
-        Uma das pistas indica que talvez
-        exista um mapa escondido.
-
-        O que deseja fazer?
-        `,
-
-        choices: [
-
-            {
-                text: "⛪ Investigar igrejas antigas",
-                next: "igrejas"
-            },
-
-            {
-                text: "🏝️ Explorar praias próximas",
-                next: "praias"
-            }
-        ]
-    },
-
-    igrejas: {
-        text: `
-        Dentro das igrejas antigas você encontra
-        um mapa escondido atrás de um altar.
-
-        O mapa aponta para a Amazônia.
-        `,
-
-        action: () => addItem("🗺️ Mapa Antigo"),
-
-        choices: [
-            {
-                text: "🌳 Viajar para a Amazônia",
-                next: "amazonia"
-            }
-        ]
-    },
-
-    praias: {
-        text: `
-        Explorando as praias você encontra
-        uma caverna escondida.
-
-        Porém, ela termina em um beco sem saída.
-        `,
-
-        choices: [
-            {
-                text: "↩️ Voltar e investigar as igrejas",
-                next: "igrejas"
-            }
-        ]
-    },
-
-    // ===================================
-    // AMAZÔNIA
-    // ===================================
-
-    amazonia: {
-        text: `
-        Após dias de viagem você chega
-        à Amazônia.
-
-        Seguindo as pistas você encontra
-        um rio bifurcado.
-
-        Qual caminho deseja seguir?
-        `,
-
-        choices: [
-
-            {
-                text: "⬅️ Seguir pelo rio da esquerda",
-                next: "esquerda"
-            },
-
-            {
-                text: "➡️ Seguir pelo rio da direita",
-                next: "direita"
-            }
-        ]
-    },
-
-    esquerda: {
-        text: `
-        O rio da esquerda leva você
-        até uma cachoeira escondida.
-
-        Próximo dela existem inscrições antigas.
-        `,
-
-        action: () => addItem("📜 Inscrições Antigas"),
-
-        choices: [
-            {
-                text: "🏛️ Explorar a cidade perdida",
-                next: "cidade"
-            }
-        ]
-    },
-
-    direita: {
-        text: `
-        O rio da direita termina
-        em uma área pantanosa.
-
-        Não há qualquer sinal da cidade.
-
-        Você precisa retornar.
-        `,
-
-        choices: [
-            {
-                text: "🔄 Retornar e tentar outro caminho",
-                next: "amazonia"
-            }
-        ]
-    },
-
-    // ===================================
-    // FINAL
-    // ===================================
-
-    cidade: {
-        text: `
-        Seguindo as inscrições,
-        você finalmente encontra
-        a lendária Cidade Perdida.
-
-        Dentro dela existem construções antigas,
-        artefatos esquecidos e muito conhecimento.
-
-        Você decide estudar e preservar
-        esse incrível local.
-
-        🏆 FINAL VERDADEIRO:
-        Você encontrou a Cidade Perdida!
-        `,
-
-        ending: true
+        renderInventory();
     }
+}
+
+function renderInventory(){
+
+    inventory.innerHTML="";
+
+    items.forEach(item=>{
+
+        inventory.innerHTML+=`<li>${item}</li>`;
+    });
+}
+
+function updateUI(){
+
+    energyUI.textContent=energy;
+    reputationUI.textContent=reputation;
+    chapterUI.textContent=chapter;
+
+    progressBar.style.width=progress+"%";
+}
+
+function setGlow(type){
+
+    glow.className="background-glow";
+
+    glow.classList.add(type);
+}
+
+const scenes={
+
+inicio:{
+
+text:`
+Você encontra um diário antigo escondido
+na biblioteca da escola.
+
+Dentro dele existe um mapa incompleto.
+
+No verso está escrito:
+
+"Somente os persistentes encontrarão a Cidade Perdida."
+`,
+
+choices:[
+
+{
+text:"Seguir para o Rio de Janeiro",
+next:"rio"
+},
+
+{
+text:"Investigar Pernambuco",
+next:"pernambuco"
+}
+
+]
+
+},
+
+rio:{
+
+text:`
+No Pico da Tijuca uma forte tempestade começa.
+
+Você percebe uma trilha desconhecida.
+`,
+
+warning:"⚠️ A trilha pode ser perigosa.",
+
+choices:[
+
+{
+text:"Seguir a trilha",
+effect:()=>{
+
+energy-=20;
+progress+=15;
+
+setGlow("glow-danger");
+
+},
+
+next:"caverna"
+},
+
+{
+text:"Voltar",
+next:"inicio"
+}
+]
+},
+
+caverna:{
+
+text:`
+Dentro da caverna você encontra
+um antigo medalhão indígena.
+`,
+
+choices:[
+
+{
+text:"Pegar medalhão",
+effect:()=>{
+
+addItem("🏅 Medalhão Sagrado");
+
+reputation+=20;
+progress+=15;
+
+setGlow("glow-mystery");
+
+},
+
+next:"amazonia"
+}
+]
+},
+
+pernambuco:{
+
+text:`
+Em Olinda você encontra inscrições
+em uma igreja abandonada.
+`,
+
+choices:[
+
+{
+text:"Decifrar inscrições",
+effect:()=>{
+
+reputation+=10;
+chapter=2;
+progress+=20;
+
+},
+
+next:"amazonia"
+}
+]
+},
+
+amazonia:{
+
+text:`
+Na Amazônia você encontra um rio bifurcado.
+
+Uma voz misteriosa ecoa:
+
+"Escolha sabiamente..."
+`,
+
+warning:"⚠️ Uma escolha errada poderá custar energia.",
+
+choices:[
+
+{
+text:"Rio da esquerda",
+effect:()=>{
+
+energy-=10;
+
+setGlow("glow-mystery");
+
+},
+
+next:"cidade"
+},
+
+{
+text:"Rio da direita",
+effect:()=>{
+
+energy-=40;
+
+setGlow("glow-danger");
+
+},
+
+next:"pantano"
+}
+]
+},
+
+pantano:{
+
+text:`
+Você fica preso em um pântano.
+
+Depois de horas consegue escapar,
+mas está extremamente cansado.
+`,
+
+choices:[
+
+{
+text:"Continuar mesmo exausto",
+effect:()=>{
+
+energy-=30;
+
+},
+
+next:"cidade"
+}
+]
+},
+
+cidade:{
+
+text:`
+Você finalmente encontra a Cidade Perdida.
+
+Ruínas gigantes revelam segredos
+de uma civilização esquecida.
+
+Você se torna o maior explorador da história.
+🏆
+`,
+
+effect:()=>{
+
+progress=100;
+
+setGlow("glow-victory");
+},
+
+ending:true
+}
+
 };
 
+function loadScene(sceneName){
 
-// =======================================
-// CARREGAR CENA
-// =======================================
+    const scene=scenes[sceneName];
 
-function loadScene(sceneName) {
+    story.innerHTML=scene.text;
 
-    const scene = scenes[sceneName];
+    choices.innerHTML="";
 
-    story.innerHTML = scene.text;
+    warningBox.innerHTML=scene.warning || "";
 
-    choices.innerHTML = "";
+    if(scene.effect)
+        scene.effect();
 
-    // Executa ações especiais
+    updateUI();
 
-    if (scene.action) {
-        scene.action();
-    }
+    if(scene.ending){
 
-    // Se for final
-
-    if (scene.ending) {
-
-        restartBtn.style.display = "block";
+        choices.innerHTML=
+        `<h2>Fim da aventura</h2>`;
 
         return;
     }
 
-    restartBtn.style.display = "none";
+    scene.choices.forEach(choice=>{
 
-    // Criar botões
+        const btn=document.createElement("button");
 
-    scene.choices.forEach(choice => {
+        btn.className="choice";
 
-        const button = document.createElement("button");
+        btn.innerText=choice.text;
 
-        button.innerText = choice.text;
+        btn.onclick=()=>{
 
-        button.classList.add("choice-btn");
-
-        button.addEventListener("click", () => {
+            if(choice.effect)
+                choice.effect();
 
             loadScene(choice.next);
 
-        });
+        };
 
-        choices.appendChild(button);
-
+        choices.appendChild(btn);
     });
 
-}
+    if(energy<=0){
 
-// =======================================
-// INVENTÁRIO
-// =======================================
+        story.innerHTML=
+        "Você ficou sem energia e não conseguiu continuar.";
 
-function addItem(item) {
-
-    if (!playerInventory.includes(item)) {
-
-        playerInventory.push(item);
-
-        updateInventory();
+        choices.innerHTML="";
     }
 }
 
-function updateInventory() {
+document.getElementById("restart")
+.addEventListener("click",()=>{
 
-    inventory.innerHTML = "";
-
-    if (playerInventory.length === 0) {
-
-        inventory.innerHTML =
-            "<p>Nenhum item coletado.</p>";
-
-        return;
-    }
-
-    playerInventory.forEach(item => {
-
-        const li = document.createElement("li");
-
-        li.innerText = item;
-
-        inventory.appendChild(li);
-
-    });
-}
-
-// =======================================
-// REINICIAR JOGO
-// =======================================
-
-restartBtn.addEventListener("click", () => {
-
-    playerInventory = [];
-
-    updateInventory();
-
-    loadScene("inicio");
+location.reload();
 
 });
-
-// =======================================
-// INICIAR JOGO
-// =======================================
-
-updateInventory();
 
 loadScene("inicio");
