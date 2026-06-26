@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>A Cidade Perdida</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#06142e,#112b4a);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    color:white;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    background:#0f1b2d;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 0 30px rgba(0,0,0,.5);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    color:#ffd700;
+}
+
+#story{
+    font-size:1.2rem;
+    line-height:1.8;
+    margin-bottom:30px;
+    min-height:150px;
+}
+
+.choices{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+button{
+    padding:18px;
+    border:none;
+    border-radius:15px;
+    background:#ffd700;
+    color:#000;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+    font-size:1rem;
+}
+
+button:hover{
+    background:#ffea70;
+    transform:translateY(-3px);
+}
+
+.restart{
+    background:#28a745;
+    color:white;
+}
+
+.status{
+    margin-top:20px;
+    text-align:center;
+    color:#7dff7d;
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+
+    .container{
+        padding:25px;
+    }
+
+    h1{
+        font-size:2rem;
+    }
+
+    #story{
+        font-size:1rem;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🏛️ A Cidade Perdida</h1>
+
+    <div id="story"></div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<script>
+
+const story = document.getElementById("story");
+const choices = document.getElementById("choices");
+const status = document.getElementById("status");
+
+const scenes = {
+
+0:{
+text:"Um dia desses, dentro de um livro da biblioteca da escola, você descobre uma carta antiga sobre uma cidade perdida escondida em algum lugar do Brasil. A carta contém pistas para encontrá-la. Por onde você começa?",
+choices:[
+{txt:"🌄 Ir para o Rio de Janeiro",next:1},
+{txt:"🏖️ Ir para Pernambuco",next:2}
+]
+},
+
+1:{
+text:"Você sobe o Pico da Tijuca em busca da primeira pista.",
+choices:[
+{txt:"🔍 Procurar pistas no topo",next:3},
+{txt:"🏠 Desistir e voltar para casa",next:4}
+]
+},
+
+2:{
+text:"Em Pernambuco, você visita igrejas históricas de Olinda. A carta diz que as pistas estão próximas das cidades antigas.",
+choices:[
+{txt:"⛪ Investigar as igrejas antigas",next:5},
+{txt:"🏝️ Explorar praias próximas",next:6}
+]
+},
+
+3:{
+text:"No topo do Pico da Tijuca você encontra uma inscrição apontando que a próxima pista está na Amazônia.",
+choices:[
+{txt:"🌳 Seguir para a Amazônia",next:7}
+]
+},
+
+4:{
+text:"Você decide desistir da aventura e volta para casa. Até hoje se pergunta o que teria encontrado.",
+choices:[
+{txt:"🔄 Jogar novamente",next:0}
+]
+},
+
+5:{
+text:"Nas igrejas de Olinda você encontra um mapa antigo indicando que a próxima pista está na Amazônia.",
+choices:[
+{txt:"🌳 Viajar para a Amazônia",next:7}
+]
+},
+
+6:{
+text:"Explorando as praias você encontra apenas um beco sem saída.",
+choices:[
+{txt:"↩️ Voltar e investigar as igrejas",next:5}
+]
+},
+
+7:{
+text:"Na Amazônia você encontra um rio bifurcado. Qual caminho seguir?",
+choices:[
+{txt:"⬅️ Seguir pelo rio da esquerda",next:9},
+{txt:"➡️ Seguir pelo rio da direita",next:10}
+]
+},
+
+9:{
+text:"O rio da esquerda leva até uma cachoeira escondida com inscrições antigas revelando a entrada da cidade perdida.",
+choices:[
+{txt:"🏛️ Explorar a cidade perdida",next:11}
+]
+},
+
+10:{
+text:"O rio da direita termina em uma área pantanosa. Não há sinais da cidade.",
+choices:[
+{txt:"↩️ Retornar e tentar outro rio",next:12}
+]
+},
+
+11:{
+text:"Dentro da cidade perdida você descobre tesouros, conhecimentos antigos e decide estudar e preservar este lugar. Você encontrou a Cidade Perdida! 🏆",
+choices:[
+{txt:"🎮 Jogar novamente",next:0}
+]
+},
+
+12:{
+text:"Retornando ao rio e seguindo o caminho correto, você finalmente encontra a Cidade Perdida. Vitória! 🏆",
+choices:[
+{txt:"🎮 Jogar novamente",next:0}
+]
+}
+
+};
+
+function loadScene(id){
+
+story.innerHTML = scenes[id].text;
+
+choices.innerHTML = "";
+
+scenes[id].choices.forEach(choice=>{
+
+const btn = document.createElement("button");
+
+btn.innerText = choice.txt;
+
+btn.onclick = ()=>loadScene(choice.next);
+
+choices.appendChild(btn);
+
+});
+
+}
+
+loadScene(0);
+
+</script>
+
+</body>
+</html>
