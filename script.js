@@ -1,25 +1,246 @@
-const story = document.getElementById("story");
-const choices = document.getElementById("choices");
-const inventory = document.getElementById("inventory");
-const energyUI = document.getElementById("energy");
-const reputationUI = document.getElementById("reputation");
-const chapterUI = document.getElementById("chapter");
-const progressBar = document.getElementById("progress-bar");
-const warningBox = document.getElementById("warning-box");
-const glow = document.querySelector(".background-glow");
+"use strict";
 
-let energy = 100;
-let reputation = 0;
-let chapter = 1;
-let progress = 0;
+/* ========================================= */
+/* ELEMENTOS DOM */
+/* ========================================= */
 
-let items = [];
+const storyEl = document.getElementById("story-text");
+const choicesEl = document.getElementById("choices-container");
+
+const energyEl = document.getElementById("energy");
+const reputationEl = document.getElementById("reputation");
+const chapterEl = document.getElementById("chapter");
+
+const progressEl = document.getElementById("progress-fill");
+
+const inventoryEl = document.getElementById("inventory-list");
+
+const warningEl = document.getElementById("warning-box");
+
+const saveBtn = document.getElementById("saveBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+/* ========================================= */
+/* ESTADO GLOBAL */
+/* ========================================= */
+
+const state = {
+
+    energy:100,
+    reputation:0,
+    chapter:1,
+    progress:0,
+
+    inventory:[]
+};
+
+/* ========================================= */
+/* CENAS */
+/* ========================================= */
+
+const scenes = {
+
+    start:{
+
+        text:`
+Durante uma tarde chuvosa na biblioteca da escola,
+você encontra um livro antigo.
+
+Dentro dele existe um mapa misterioso.
+
+No verso está escrito:
+
+"Somente os persistentes encontrarão a Cidade Perdida."
+        `,
+
+        choices:[
+
+            {
+                text:"Investigar o Rio de Janeiro",
+                next:"rio"
+            },
+
+            {
+                text:"Viajar para Pernambuco",
+                next:"pernambuco"
+            }
+        ]
+    },
+
+    rio:{
+
+        text:`
+Você chega ao Pico da Tijuca.
+
+Uma trilha desconhecida surge entre a neblina.
+        `,
+
+        warning:"⚠️ A trilha parece perigosa.",
+
+        choices:[
+
+            {
+
+                text:"Seguir pela trilha",
+
+                effect:()=>{
+
+                    state.energy -= 15;
+                    state.progress += 20;
+
+                },
+
+                next:"caverna"
+            },
+
+            {
+
+                text:"Retornar",
+
+                next:"start"
+            }
+        ]
+    },
+
+    pernambuco:{
+
+        text:`
+Em Olinda você descobre inscrições antigas
+escondidas dentro de uma igreja abandonada.
+        `,
+
+        choices:[
+
+            {
+
+                text:"Decifrar símbolos",
+
+                effect:()=>{
+
+                    state.reputation += 15;
+                    state.chapter = 2;
+                    state.progress += 20;
+
+                },
+
+                next:"amazonia"
+            }
+        ]
+    },
+
+    caverna:{
+
+        text:`
+No interior da caverna você encontra um medalhão dourado.
+        `,
+
+        choices:[
+
+            {
+
+                text:"Pegar medalhão",
+
+                effect:()=>{
+
+                    addItem("🏅 Medalhão Sagrado");
+
+                    state.reputation += 30;
+                    state.progress += 20;
+
+                },
+
+                next:"amazonia"
+            }
+        ]
+    },
+
+    amazonia:{
+
+        text:`
+Você chega à Amazônia.
+
+Dois rios aparecem à sua frente.
+        `,
+
+        warning:"⚠️ Escolha cuidadosamente.",
+
+        choices:[
+
+            {
+
+                text:"Rio Esquerdo",
+
+                effect:()=>{
+
+                    state.energy -= 10;
+
+                },
+
+                next:"city"
+            },
+
+            {
+
+                text:"Rio Direito",
+
+                effect:()=>{
+
+                    state.energy -= 40;
+
+                },
+
+                next:"swamp"
+            }
+        ]
+    },
+
+    swamp:{
+
+        text:`
+Você cai em um pântano e quase perde a vida.
+        `,
+
+        choices:[
+
+            {
+
+                text:"Continuar",
+
+                effect:()=>{
+
+                    state.energy -= 20;
+
+                },
+
+                next:"city"
+            }
+        ]
+    },
+
+    city:{
+
+        text:`
+Você encontrou a Cidade Perdida.
+
+As ruínas revelam segredos esquecidos.
+
+🏆 FINAL VERDADEIRO
+        `,
+
+        ending:true
+    }
+
+};
+
+/* ========================================= */
+/* INVENTÁRIO */
+/* ========================================= */
 
 function addItem(item){
 
-    if(!items.includes(item)){
+    if(!state.inventory.includes(item)){
 
-        items.push(item);
+        state.inventory.push(item);
 
         renderInventory();
     }
@@ -27,254 +248,53 @@ function addItem(item){
 
 function renderInventory(){
 
-    inventory.innerHTML="";
+    inventoryEl.innerHTML="";
 
-    items.forEach(item=>{
+    state.inventory.forEach(item=>{
 
-        inventory.innerHTML+=`<li>${item}</li>`;
+        const li=document.createElement("li");
+
+        li.textContent=item;
+
+        inventoryEl.appendChild(li);
     });
 }
 
+/* ========================================= */
+/* UI */
+/* ========================================= */
+
 function updateUI(){
 
-    energyUI.textContent=energy;
-    reputationUI.textContent=reputation;
-    chapterUI.textContent=chapter;
+    energyEl.textContent=state.energy;
+    reputationEl.textContent=state.reputation;
+    chapterEl.textContent=state.chapter;
 
-    progressBar.style.width=progress+"%";
+    progressEl.style.width=
+    `${state.progress}%`;
 }
 
-function setGlow(type){
-
-    glow.className="background-glow";
-
-    glow.classList.add(type);
-}
-
-const scenes={
-
-inicio:{
-
-text:`
-Você encontra um diário antigo escondido
-na biblioteca da escola.
-
-Dentro dele existe um mapa incompleto.
-
-No verso está escrito:
-
-"Somente os persistentes encontrarão a Cidade Perdida."
-`,
-
-choices:[
-
-{
-text:"Seguir para o Rio de Janeiro",
-next:"rio"
-},
-
-{
-text:"Investigar Pernambuco",
-next:"pernambuco"
-}
-
-]
-
-},
-
-rio:{
-
-text:`
-No Pico da Tijuca uma forte tempestade começa.
-
-Você percebe uma trilha desconhecida.
-`,
-
-warning:"⚠️ A trilha pode ser perigosa.",
-
-choices:[
-
-{
-text:"Seguir a trilha",
-effect:()=>{
-
-energy-=20;
-progress+=15;
-
-setGlow("glow-danger");
-
-},
-
-next:"caverna"
-},
-
-{
-text:"Voltar",
-next:"inicio"
-}
-]
-},
-
-caverna:{
-
-text:`
-Dentro da caverna você encontra
-um antigo medalhão indígena.
-`,
-
-choices:[
-
-{
-text:"Pegar medalhão",
-effect:()=>{
-
-addItem("🏅 Medalhão Sagrado");
-
-reputation+=20;
-progress+=15;
-
-setGlow("glow-mystery");
-
-},
-
-next:"amazonia"
-}
-]
-},
-
-pernambuco:{
-
-text:`
-Em Olinda você encontra inscrições
-em uma igreja abandonada.
-`,
-
-choices:[
-
-{
-text:"Decifrar inscrições",
-effect:()=>{
-
-reputation+=10;
-chapter=2;
-progress+=20;
-
-},
-
-next:"amazonia"
-}
-]
-},
-
-amazonia:{
-
-text:`
-Na Amazônia você encontra um rio bifurcado.
-
-Uma voz misteriosa ecoa:
-
-"Escolha sabiamente..."
-`,
-
-warning:"⚠️ Uma escolha errada poderá custar energia.",
-
-choices:[
-
-{
-text:"Rio da esquerda",
-effect:()=>{
-
-energy-=10;
-
-setGlow("glow-mystery");
-
-},
-
-next:"cidade"
-},
-
-{
-text:"Rio da direita",
-effect:()=>{
-
-energy-=40;
-
-setGlow("glow-danger");
-
-},
-
-next:"pantano"
-}
-]
-},
-
-pantano:{
-
-text:`
-Você fica preso em um pântano.
-
-Depois de horas consegue escapar,
-mas está extremamente cansado.
-`,
-
-choices:[
-
-{
-text:"Continuar mesmo exausto",
-effect:()=>{
-
-energy-=30;
-
-},
-
-next:"cidade"
-}
-]
-},
-
-cidade:{
-
-text:`
-Você finalmente encontra a Cidade Perdida.
-
-Ruínas gigantes revelam segredos
-de uma civilização esquecida.
-
-Você se torna o maior explorador da história.
-🏆
-`,
-
-effect:()=>{
-
-progress=100;
-
-setGlow("glow-victory");
-},
-
-ending:true
-}
-
-};
+/* ========================================= */
+/* CENAS */
+/* ========================================= */
 
 function loadScene(sceneName){
 
     const scene=scenes[sceneName];
 
-    story.innerHTML=scene.text;
+    storyEl.innerHTML=scene.text;
 
-    choices.innerHTML="";
+    warningEl.innerHTML=
+    scene.warning || "";
 
-    warningBox.innerHTML=scene.warning || "";
-
-    if(scene.effect)
-        scene.effect();
+    choicesEl.innerHTML="";
 
     updateUI();
 
     if(scene.ending){
 
-        choices.innerHTML=
-        `<h2>Fim da aventura</h2>`;
+        choicesEl.innerHTML=
+        `<h2>Fim da Jornada</h2>`;
 
         return;
     }
@@ -283,36 +303,77 @@ function loadScene(sceneName){
 
         const btn=document.createElement("button");
 
-        btn.className="choice";
+        btn.classList.add("choice-btn");
 
-        btn.innerText=choice.text;
+        btn.textContent=choice.text;
 
-        btn.onclick=()=>{
+        btn.addEventListener("click",()=>{
 
-            if(choice.effect)
+            if(choice.effect){
+
                 choice.effect();
+            }
+
+            if(state.energy<=0){
+
+                storyEl.innerHTML=
+                "Você ficou sem energia.";
+
+                choicesEl.innerHTML="";
+
+                return;
+            }
 
             loadScene(choice.next);
 
-        };
+        });
 
-        choices.appendChild(btn);
+        choicesEl.appendChild(btn);
     });
-
-    if(energy<=0){
-
-        story.innerHTML=
-        "Você ficou sem energia e não conseguiu continuar.";
-
-        choices.innerHTML="";
-    }
 }
 
-document.getElementById("restart")
-.addEventListener("click",()=>{
+/* ========================================= */
+/* SAVE */
+/* ========================================= */
 
-location.reload();
+saveBtn.addEventListener("click",()=>{
 
+    localStorage.setItem(
+        "cidadePerdidaSave",
+        JSON.stringify(state)
+    );
+
+    alert("Jogo salvo.");
 });
 
-loadScene("inicio");
+/* ========================================= */
+
+restartBtn.addEventListener("click",()=>{
+
+    localStorage.removeItem(
+        "cidadePerdidaSave"
+    );
+
+    location.reload();
+});
+
+/* ========================================= */
+
+window.addEventListener("load",()=>{
+
+    const save=
+    localStorage.getItem("cidadePerdidaSave");
+
+    if(save){
+
+        Object.assign(
+            state,
+            JSON.parse(save)
+        );
+
+        renderInventory();
+        updateUI();
+    }
+
+    loadScene("start");
+});
