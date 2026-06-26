@@ -2,77 +2,125 @@
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A Cidade Perdida</title>
+
+    <title>A Cidade Perdida | Aventura Interativa</title>
+
+    <meta name="description"
+        content="Explore uma aventura épica baseada em escolhas e descubra os segredos da Cidade Perdida.">
 
     <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
+    <!-- ========================================= -->
+    <!-- FUNDO DINÂMICO -->
+    <!-- ========================================= -->
+
     <div class="background-glow"></div>
 
-    <main class="game-container">
+    <!-- ========================================= -->
+    <!-- CONTAINER PRINCIPAL -->
+    <!-- ========================================= -->
 
-        <header>
+    <main class="game-wrapper">
 
-            <h1>🏛️ A Cidade Perdida</h1>
+        <!-- CABEÇALHO -->
+
+        <header class="header">
+
+            <h1 class="game-title">
+                🏛️ A Cidade Perdida
+            </h1>
 
             <p class="subtitle">
-                Uma aventura épica baseada em escolhas.
+                Descubra mistérios antigos e molde seu destino através de suas escolhas.
             </p>
 
         </header>
 
-        <section class="status">
+        <!-- PAINEL DE STATUS -->
 
-            <div class="status-card">
-                ❤️ Energia:
+        <section class="dashboard" aria-label="Status do jogador">
+
+            <article class="card-status">
+                <h2>❤️ Energia</h2>
                 <span id="energy">100</span>
-            </div>
+            </article>
 
-            <div class="status-card">
-                ⭐ Reputação:
+            <article class="card-status">
+                <h2>⭐ Reputação</h2>
                 <span id="reputation">0</span>
-            </div>
+            </article>
 
-            <div class="status-card">
-                📖 Capítulo:
+            <article class="card-status">
+                <h2>📖 Capítulo</h2>
                 <span id="chapter">1</span>
+            </article>
+
+        </section>
+
+        <!-- BARRA DE PROGRESSO -->
+
+        <section class="progress-section">
+
+            <div class="progress-bar">
+
+                <div id="progress-fill"></div>
+
             </div>
 
         </section>
 
-        <section class="progress-box">
+        <!-- HISTÓRIA -->
 
-            <div class="progress">
-                <div id="progress-bar"></div>
-            </div>
+        <section class="story-container">
 
-        </section>
+            <article id="story-text" aria-live="polite">
 
-        <section class="story-box">
-
-            <div id="story"></div>
+            </article>
 
         </section>
+
+        <!-- AVISOS -->
 
         <section id="warning-box"></section>
 
-        <section id="choices"></section>
+        <!-- ESCOLHAS -->
 
-        <section class="inventory-box">
-
-            <h2>🎒 Inventário</h2>
-
-            <ul id="inventory"></ul>
+        <section id="choices-container">
 
         </section>
 
-        <button id="restart">
-            Reiniciar Jornada
-        </button>
+        <!-- INVENTÁRIO -->
+
+        <aside class="inventory">
+
+            <h2>🎒 Inventário</h2>
+
+            <ul id="inventory-list">
+
+            </ul>
+
+        </aside>
+
+        <!-- BOTÕES -->
+
+        <section class="controls">
+
+            <button id="saveBtn">
+                💾 Salvar
+            </button>
+
+            <button id="restartBtn">
+                🔄 Reiniciar
+            </button>
+
+        </section>
 
     </main>
 
